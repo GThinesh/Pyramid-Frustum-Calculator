@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pyramid Frustum Calculator & 3D Simulator</title>
+    <meta name="description" content="Calculate and visualize pyramid frustum dimensions with an interactive 3D view">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Panel - Inputs -->
+        <aside class="input-panel">
+            <header class="panel-header">
+                <h1>Pyramid Frustum</h1>
+                <p class="subtitle">Calculator & 3D Simulator</p>
+            </header>
+
+            <form id="frustum-form" class="input-form">
+                <!-- Mandatory Base Inputs -->
+                <section class="input-section">
+                    <h2>Base Dimensions <span class="required-badge">Required</span></h2>
+                    <div class="input-group">
+                        <label for="bottom-width">Bottom Width</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="bottom-width" value="100" min="1" step="any" required>
+                            <span class="unit">units</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="bottom-length">Bottom Length</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="bottom-length" value="100" min="1" step="any" required>
+                            <span class="unit">units</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calculation Mode -->
+                <section class="input-section">
+                    <h2>Calculation Mode</h2>
+                    <div class="input-group">
+                        <label for="calc-mode">Select Method</label>
+                        <select id="calc-mode">
+                            <option value="height-top">Height + Top Width</option>
+                            <option value="height-angle" selected>Height + Slope Angle</option>
+                            <option value="slant-angle">Slant Height + Slope Angle</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Dynamic Inputs based on Mode -->
+                <section class="input-section" id="dynamic-inputs">
+                    <h2>Additional Parameters</h2>
+                    
+                    <!-- Height Input (for height-top and height-angle modes) -->
+                    <div class="input-group" id="height-group">
+                        <label for="height">Vertical Height</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="height" value="50" min="0.1" step="any">
+                            <span class="unit">units</span>
+                        </div>
+                    </div>
+
+                    <!-- Top Width Input (for height-top mode) -->
+                    <div class="input-group hidden" id="top-width-group">
+                        <label for="top-width">Top Width</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="top-width" value="50" min="0" step="any">
+                            <span class="unit">units</span>
+                        </div>
+                    </div>
+
+                    <!-- Top Length Input (for height-top mode) -->
+                    <div class="input-group hidden" id="top-length-group">
+                        <label for="top-length">Top Length</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="top-length" value="50" min="0" step="any">
+                            <span class="unit">units</span>
+                        </div>
+                    </div>
+
+                    <!-- Slope Angle Input (for height-angle and slant-angle modes) -->
+                    <div class="input-group" id="angle-group">
+                        <label for="slope-angle">Slope Angle</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="slope-angle" value="60" min="0.1" max="89.9" step="any">
+                            <span class="unit">degrees</span>
+                        </div>
+                    </div>
+
+                    <!-- Slant Height Input (for slant-angle mode) -->
+                    <div class="input-group hidden" id="slant-group">
+                        <label for="slant-height">Slant Height</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="slant-height" value="60" min="0.1" step="any">
+                            <span class="unit">units</span>
+                        </div>
+                    </div>
+                </section>
+
+                <button type="submit" class="calculate-btn">
+                    <span class="btn-icon">⬡</span>
+                    Generate Frustum
+                </button>
+            </form>
+
+            <!-- Calculated Results -->
+            <section class="results-section" id="results">
+                <h2>Calculated Dimensions</h2>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <span class="result-label">Top Width</span>
+                        <span class="result-value" id="calc-top-width">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Top Length</span>
+                        <span class="result-value" id="calc-top-length">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Vertical Height</span>
+                        <span class="result-value" id="calc-height">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Slant Height (W)</span>
+                        <span class="result-value" id="calc-slant-w">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Slant Height (L)</span>
+                        <span class="result-value" id="calc-slant-l">--</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Edge Length</span>
+                        <span class="result-value" id="calc-edge">--</span>
+                    </div>
+                    <div class="result-item wide">
+                        <span class="result-label">Surface Area</span>
+                        <span class="result-value" id="calc-surface">--</span>
+                    </div>
+                    <div class="result-item wide">
+                        <span class="result-label">Volume</span>
+                        <span class="result-value" id="calc-volume">--</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Panel - 3D View -->
+        <main class="viewer-panel">
+            <div class="viewer-header">
+                <h2>3D View</h2>
+                <div class="viewer-controls">
+                    <button id="reset-view" class="control-btn" title="Reset View">⟲</button>
+                    <button id="toggle-labels" class="control-btn active" title="Toggle Labels">📏</button>
+                    <button id="toggle-wireframe" class="control-btn" title="Toggle Wireframe">◇</button>
+                </div>
+            </div>
+            <div id="canvas-container">
+                <canvas id="frustum-canvas"></canvas>
+            </div>
+            <div class="viewer-hint">
+                <span>🖱️ Drag to rotate</span>
+                <span>🔍 Scroll to zoom</span>
+                <span>⇧+Drag to pan</span>
+            </div>
+        </main>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
